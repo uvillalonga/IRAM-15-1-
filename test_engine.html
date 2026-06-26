@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Suite de Pruebas - Motor de Cálculo IRAM 15-1</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #121824;
+            color: #e2e8f0;
+            padding: 20px;
+        }
+        h1 {
+            color: #38bdf8;
+            border-bottom: 2px solid #1e293b;
+            padding-bottom: 10px;
+        }
+        .test-case {
+            background-color: #1e293b;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-left: 5px solid #64748b;
+        }
+        .pass {
+            border-left-color: #10b981;
+        }
+        .fail {
+            border-left-color: #ef4444;
+            background-color: #451a1a;
+        }
+        .status {
+            font-weight: bold;
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+        .status.pass-label {
+            background-color: #064e3b;
+            color: #34d399;
+        }
+        .status.fail-label {
+            background-color: #7f1d1d;
+            color: #f87171;
+        }
+        pre {
+            background-color: #0f172a;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+            color: #94a3b8;
+        }
+    </style>
+</head>
+<body>
+    <h1>Suite de Pruebas IRAM 15-1 / ISO 2859-1</h1>
+    <div id="results">Cargando base de datos y ejecutando tests...</div>
+
+    <!-- Cargar base de datos y motor -->
+    <script src="iram_data.js"></script>
+    <script src="iram_engine.js"></script>
+    <script>
+        const resultsDiv = document.getElementById('results');
+        resultsDiv.innerHTML = '';
+
+        const tests = [
+            {
+                name: "Obtención de Letra Código Inicial (Rango Medio)",
+                run: () => {
+                    const letra = IramEngine.obtenerLetraCodigo(1000, "II");
+                    return letra === "J" ? { pass: true, letra } : { pass: false, error: `Se esperaba J, se obtuvo ${letra}` };
+                }
+            },
+            {
+                name: "Muestreo Simple - Normal (Letra J, AQL 1.0)",
+                run: () => {
+                    const plan = IramEngine.resolverSimple("J", "1,0", "Normal", 1000);
+                    const match = plan.n === 80 && plan.Ac === 2 && plan.Re === 3;
+                    return match ? { pass: true, plan } : { pass: false, error: `Plan incorrecto. Muestra: ${plan.n} (esperaba 80), Ac: ${plan.Ac} (esperaba 2), Re: ${plan.Re} (esperaba 3)` };
+                }
+            },
+            {
+                name: "Muestreo Simple - Resolución de Flecha Abajo (Letra A, AQL 1.0)",
+                run: () => {
+                    const plan = IramEngine.resolverSimple("A", "1,0", "Normal", 1000);
+                    // Letra A con AQL 1.0 tiene flecha hacia abajo en Tabla 2-A, debiendo ir a Letra D (n=8, Ac=0, Re=1)
+                    const match = plan.letraAplicada === "D" && plan.n === 8 && plan.Ac === 0 && plan.Re === 1;
+                    return match ? { pass: true, plan } : { pass: false, error: `Resolución de flecha incorrecta. Letra aplicada: ${plan.letraAplicada} (esperaba D), Muestra: ${plan.n} (esperaba 8)` };
+                }
+            },
+            {
+                name: "Muestreo Simple - Muestra excede el tamaño de lote (Lote muy pequeño)",
+                run: () => {
+                    // Lote de 5. Nivel II de inspección da Letra B.
+                    // Para AQL 1.0, Letra B da flecha abajo hacia Letra D (n=8). Como n(8) >= lote(5), debe aplicar inspección 100%.
+                    const plan = IramEngine.resolverSimple("B", "1,0", "Normal", 5);
+                    const match = plan.n === 5 && plan.inspeccion100 === true;
+                    return match ? { pass: true, plan } : { pass: false, error: `Control de lote pequeño fallido. Muestra: ${plan.n} (esperaba 5), 100%: ${plan.inspeccion100}` };
+                }
+            },
+            {
+                name: "Riesgo del Productor - Tabla 5-A (Letra J, AQL 1.0)",
+                run: () => {
+                    const riesgo = IramEngine.obtenerRiesgoProductor("J", "1,0", "Normal");
+                    // Debería retornar el riesgo correspondiente (en la norma es 0.607 o similar para binomial/items)
+                    return (riesgo && riesgo.valor !== undefined) ? { pass: true, riesgo } : { pass: false, error: "No se encontró el riesgo del productor" };
+                }
+            },
+            {
+                name: "Riesgo del Consumidor - Tabla 6-A (Letra J, AQL 1.0)",
+                run: () => {
+                    const riesgo = IramEngine.obtenerRiesgoConsumidor("J", "1,0", "Normal");
+                    // AQL 1.0 <= 10 -> Tipo Ítems (Tabla 6-A). Para Letra J, el valor es 6.52.
+                    const match = riesgo && riesgo.tipo === 'items' && riesgo.valor === 6.52;
+                    return match ? { pass: true, riesgo } : { pass: false, error: `Riesgo incorrecto. Valor: ${riesgo ? riesgo.valor : 'null'} (esperaba 6.52), Tipo: ${riesgo ? riesgo.tipo : 'null'}` };
+                }
+            },
+            {
+                name: "Caso Práctico Usuario A - Geométrica (J, AQL 0.40%)",
+                run: () => {
+                    const plan = IramEngine.resolverSimple("J", "0,40", "Normal", 1000);
+                    const match = plan && plan.letraAplicada === "K" && plan.n === 125 && plan.Ac === 1 && plan.Re === 2;
+                    return match ? { pass: true, plan } : { pass: false, error: `Error en derivación de flecha. Letra: ${plan ? plan.letraAplicada : 'null'} (esperaba K), Muestra: ${plan ? plan.n : 'null'} (esperaba 125), Ac/Re: ${plan ? plan.Ac : 'null'}/${plan ? plan.Re : 'null'} (esperaba 1/2)` };
+                }
+            },
+            {
+                name: "Caso Práctico Usuario B - Aspecto (J, AQL 4.00%)",
+                run: () => {
+                    const plan = IramEngine.resolverSimple("J", "4,00", "Normal", 1000);
+                    const match = plan && plan.letraAplicada === "J" && plan.n === 80 && plan.Ac === 7 && plan.Re === 8;
+                    return match ? { pass: true, plan } : { pass: false, error: `Error en lectura directa. Letra: ${plan ? plan.letraAplicada : 'null'} (esperaba J), Muestra: ${plan ? plan.n : 'null'} (esperaba 80), Ac/Re: ${plan ? plan.Ac : 'null'}/${plan ? plan.Re : 'null'} (esperaba 7/8)` };
+                }
+            }
+        ];
+
+        let totalPassed = 0;
+        tests.forEach(test => {
+            const div = document.createElement('div');
+            div.className = 'test-case';
+            
+            try {
+                const res = test.run();
+                if (res.pass) {
+                    div.classList.add('pass');
+                    div.innerHTML = `<h3>${test.name} <span class="status pass-label">PASSED</span></h3><pre>${JSON.stringify(res, null, 2)}</pre>`;
+                    totalPassed++;
+                } else {
+                    div.classList.add('fail');
+                    div.innerHTML = `<h3>${test.name} <span class="status fail-label">FAILED</span></h3><p style="color:#f87171">${res.error}</p><pre>${JSON.stringify(res, null, 2)}</pre>`;
+                }
+            } catch (e) {
+                div.classList.add('fail');
+                div.innerHTML = `<h3>${test.name} <span class="status fail-label">ERROR</span></h3><p style="color:#f87171">${e.message}</p><pre>${e.stack}</pre>`;
+            }
+            resultsDiv.appendChild(div);
+        });
+
+        const summary = document.createElement('div');
+        summary.style.marginTop = '20px';
+        summary.style.fontSize = '1.2em';
+        summary.style.fontWeight = 'bold';
+        summary.innerHTML = `Resultados: ${totalPassed} / ${tests.length} pasados.`;
+        if (totalPassed === tests.length) {
+            summary.style.color = '#34d399';
+        } else {
+            summary.style.color = '#f87171';
+        }
+        resultsDiv.insertBefore(summary, resultsDiv.firstChild);
+    </script>
+</body>
+</html>

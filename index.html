@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Inteligente IRAM 15-1 / ISO 2859-1</title>
+    <style>
+        :root {
+            --bg-primary: #0b0f19;
+            --bg-secondary: #161d30;
+            --bg-tertiary: #1f2942;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent: #0ea5e9;
+            --accent-hover: #38bdf8;
+            --success: #10b981;
+            --success-bg: rgba(16, 185, 129, 0.1);
+            --danger: #ef4444;
+            --danger-bg: rgba(239, 68, 68, 0.1);
+            --border: #334155;
+            --warning: #f59e0b;
+            --warning-bg: rgba(245, 158, 11, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', -apple-system, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.5;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1350px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo-section h1 {
+            font-size: 1.8rem;
+            color: var(--text-primary);
+            font-weight: 700;
+            letter-spacing: -0.025em;
+        }
+
+        .logo-section h1 span {
+            color: var(--accent);
+        }
+
+        .logo-section p {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr 1.6fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 968px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .chips-container {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .chip {
+            flex: 1;
+            min-width: 60px;
+            padding: 10px;
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+        }
+
+        .chip.active {
+            background-color: var(--accent);
+            border-color: var(--accent);
+            color: var(--bg-primary);
+        }
+
+        .results-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+
+        .result-box {
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .result-box .label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .result-box .value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .result-box .source {
+            font-size: 0.7rem;
+            color: var(--accent);
+            margin-top: 4px;
+        }
+
+        .ac-re-indicator {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin-top: 8px;
+        }
+
+        .ac-box, .re-box {
+            flex: 1;
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .ac-box {
+            background-color: var(--success-bg);
+            color: var(--success);
+            border: 1px solid var(--success);
+        }
+
+        .re-box {
+            background-color: var(--danger-bg);
+            color: var(--danger);
+            border: 1px solid var(--danger);
+        }
+
+        .alert-box {
+            background-color: var(--warning-bg);
+            border: 1px solid var(--warning);
+            border-radius: 8px;
+            padding: 16px;
+            color: var(--warning);
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        .alert-box.visible {
+            display: block;
+        }
+
+        .risks-container {
+            border-top: 1px solid var(--border);
+            padding-top: 20px;
+            margin-top: 10px;
+        }
+
+        .risk-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px dashed var(--border);
+        }
+
+        .risk-row:last-child {
+            border-bottom: none;
+        }
+
+        .risk-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .risk-value {
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .stage-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+        }
+
+        .stage-table th, .stage-table td {
+            border: 1px solid var(--border);
+            padding: 8px;
+            text-align: center;
+            font-size: 0.85rem;
+        }
+
+        .stage-table th {
+            background-color: var(--bg-tertiary);
+            color: var(--text-secondary);
+        }
+
+        .pdf-link {
+            font-size: 0.85rem;
+            color: var(--accent);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .pdf-link:hover {
+            color: var(--accent-hover);
+        }
+
+        .chart-card {
+            margin-top: 20px;
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            height: 350px;
+            position: relative;
+        }
+    </style>
+    <!-- Cargar Chart.js desde CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo-section">
+                <h1>IRAM 15-1 <span>Calculadora</span></h1>
+                <p>Automatización, Trazabilidad Estadística y Curvas CO Operativas</p>
+            </div>
+            <a href="IRam 15-1.pdf" class="pdf-link" target="_blank">
+                Ver Norma PDF (Oficial)
+            </a>
+        </header>
+
+        <div class="main-layout">
+            <!-- Panel Izquierdo: Inputs -->
+            <div class="card">
+                <div class="form-group">
+                    <label for="lot-size">Tamaño de Lote (N)</label>
+                    <input type="number" id="lot-size" class="input-field" placeholder="Ej. 1500" value="1000" min="2" autofocus>
+                </div>
+
+                <div class="form-group">
+                    <label>Nivel de Inspección</label>
+                    <div class="chips-container" id="inspection-level">
+                        <div class="chip" data-value="S-1">S-1</div>
+                        <div class="chip" data-value="S-2">S-2</div>
+                        <div class="chip" data-value="S-3">S-3</div>
+                        <div class="chip" data-value="S-4">S-4</div>
+                        <div class="chip" data-value="I">I</div>
+                        <div class="chip active" data-value="II">II</div>
+                        <div class="chip" data-value="III">III</div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="aql-select">Límite de Calidad Aceptable (AQL / NCA)</label>
+                    <select id="aql-select" class="input-field">
+                        <!-- AQLs se cargarán dinámicamente -->
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Severidad</label>
+                    <div class="chips-container" id="severity">
+                        <div class="chip active" data-value="Normal">Normal</div>
+                        <div class="chip" data-value="Estricta">Estricta</div>
+                        <div class="chip" data-value="Simplificada">Simplificada</div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Tipo de Muestreo</label>
+                    <div class="chips-container" id="sampling-type">
+                        <div class="chip active" data-value="Simple">Simple</div>
+                        <div class="chip" data-value="Doble">Doble</div>
+                        <div class="chip" data-value="Multiple">Múltiple</div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Modo de Cálculo Estadístico</label>
+                    <div class="chips-container" id="calc-mode">
+                        <div class="chip active" data-value="binomial">Binomial (Defectuosos / %)</div>
+                        <div class="chip" data-value="poisson">Poisson (No Conformidades / Tasa)</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel Derecho: Outputs -->
+            <div class="card results-panel">
+                <div class="alert-box" id="warning-box">
+                    Alerta de consistencia o límites.
+                </div>
+
+                <div class="results-grid">
+                    <div class="result-box">
+                        <div class="label">Letra Código Original</div>
+                        <div class="value" id="original-letter">-</div>
+                        <div class="source">Tabla 1</div>
+                    </div>
+                    <div class="result-box">
+                        <div class="label">Letra Código Aplicada</div>
+                        <div class="value" id="applied-letter">-</div>
+                        <div class="source" id="applied-letter-source">Tabla 2-A</div>
+                    </div>
+                </div>
+
+                <!-- Detalles según el tipo de muestreo -->
+                <div id="simple-output">
+                    <div class="results-grid" style="grid-template-columns: 1.2fr 2fr;">
+                        <div class="result-box">
+                            <div class="label">Tamaño de Muestra (n)</div>
+                            <div class="value" id="sample-size">-</div>
+                            <div class="source" id="sample-size-source">Tabla 2-A</div>
+                        </div>
+                        <div class="result-box">
+                            <div class="label">Criterio de Aceptación</div>
+                            <div class="ac-re-indicator">
+                                <div class="ac-box" id="ac-val">Ac: -</div>
+                                <div class="re-box" id="re-val">Re: -</div>
+                            </div>
+                            <div class="source" id="criterio-source">Tabla 2-A</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="double-output" style="display:none;">
+                    <div class="results-grid">
+                        <div class="result-box">
+                            <div class="label">1ª Muestra (n1)</div>
+                            <div class="value" id="d-n1">-</div>
+                        </div>
+                        <div class="result-box">
+                            <div class="label">1er Criterio (Ac1 / Re1)</div>
+                            <div class="ac-re-indicator">
+                                <div class="ac-box" id="d-ac1">Ac: -</div>
+                                <div class="re-box" id="d-re1">Re: -</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="results-grid" style="margin-top: 12px;">
+                        <div class="result-box">
+                            <div class="label">2ª Muestra (n2 / Acum)</div>
+                            <div class="value" id="d-n2">-</div>
+                        </div>
+                        <div class="result-box">
+                            <div class="label">2do Criterio (Ac2 / Re2)</div>
+                            <div class="ac-re-indicator">
+                                <div class="ac-box" id="d-ac2">Ac: -</div>
+                                <div class="re-box" id="d-re2">Re: -</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="multiple-output" style="display:none;">
+                    <div class="label" style="font-size:0.85rem; color:var(--text-secondary); font-weight:600; text-transform:uppercase;">Planes Múltiples (5 Etapas)</div>
+                    <table class="stage-table">
+                        <thead>
+                            <tr>
+                                <th>Etapa</th>
+                                <th>Muestra (n)</th>
+                                <th>Acumulado</th>
+                                <th>Ac</th>
+                                <th>Re</th>
+                            </tr>
+                        </thead>
+                        <tbody id="multiple-rows">
+                            <!-- Filas dinámicas -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Sección de Riesgos Estadísticos y Gráfico -->
+                <div class="risks-container">
+                    <h3 style="font-size: 1rem; margin-bottom: 12px; font-weight: 600; color: var(--accent);">Riesgos Estadísticos Dinámicos</h3>
+                    <div class="results-grid" style="grid-template-columns: repeat(3, 1fr); margin-bottom: 15px;">
+                        <div class="result-box" style="padding: 10px;">
+                            <div class="label" style="font-size: 0.7rem;">Riesgo Proveedor (&alpha; = Error Tipo 1)</div>
+                            <div class="value" id="producer-risk-val" style="font-size: 1.3rem;">-</div>
+                            <div class="source" id="producer-risk-source" style="font-size: 0.6rem;">p = AQL</div>
+                        </div>
+                        <div class="result-box" style="padding: 10px;">
+                            <div class="label" style="font-size: 0.7rem;" id="consumer-risk-title">Riesgo Cliente - LTPD (&beta; = Error Tipo 2 = 10%)</div>
+                            <div class="value" id="consumer-risk-val" style="font-size: 1.3rem;">-</div>
+                            <div class="source" id="consumer-risk-source" style="font-size: 0.6rem;">Pa = 10%</div>
+                        </div>
+                        <div class="result-box" style="padding: 10px;">
+                            <div class="label" style="font-size: 0.7rem;">Límite AOQL</div>
+                            <div class="value" id="aoql-val" style="font-size: 1.3rem;">-</div>
+                            <div class="source" style="font-size: 0.6rem;">Calidad máx. salida</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Gráfico de la Curva CO -->
+                <div class="chart-card">
+                    <canvas id="co-chart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts de la Base de Datos, Motor y UI -->
+    <script src="iram_data.js"></script>
+    <script src="iram_engine.js"></script>
+    <script>
+        // Inicializar opciones de AQL preferidos en el selector
+        const AQL_PREFERIDOS = [
+            "0,010", "0,015", "0,025", "0,040", "0,065", "0,10", "0,15", "0,25", "0,40", "0,65",
+            "1,0", "1,5", "2,5", "4,0", "6,5", "10", "15", "25", "40", "65", "100", "150", "250",
+            "400", "650", "1000"
+        ];
+
+        const aqlSelect = document.getElementById('aql-select');
+        AQL_PREFERIDOS.forEach(val => {
+            const opt = document.createElement('option');
+            opt.value = val;
+            opt.textContent = val;
+            if (val === "1,0") opt.selected = true; // Default
+            aqlSelect.appendChild(opt);
+        });
+
+        // Configuración de interacción de Chips
+        function setupChips(containerId, onChange) {
+            const container = document.getElementById(containerId);
+            container.addEventListener('click', (e) => {
+                if (e.target.classList.contains('chip')) {
+                    container.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+                    e.target.classList.add('active');
+                    onChange(e.target.dataset.value);
+                }
+            });
+        }
+
+        // Estado de la app
+        const state = {
+            lotSize: 1000,
+            inspectionLevel: "II",
+            aql: "1,0",
+            severity: "Normal",
+            samplingType: "Simple",
+            calcMode: "binomial"
+        };
+
+        // Instancia del Gráfico Chart.js
+        let chartInstance = null;
+
+        // Inicialización y configuración del gráfico
+        function inicializarGrafico(datosCurva, aqlPt, ltpdPt, modo) {
+            const ctx = document.getElementById('co-chart').getContext('2d');
+            const esBinomial = modo === 'binomial';
+            const etiquetaX = esBinomial ? 'Porcentaje de Defectuosos (%)' : 'Tasa de Defectos (def/100u)';
+
+            const chartConfig = {
+                type: 'line',
+                data: {
+                    datasets: [
+                        {
+                            label: 'Curva CO (Probabilidad de Aceptación)',
+                            data: datosCurva,
+                            borderColor: '#0ea5e9',
+                            backgroundColor: 'rgba(14, 165, 233, 0.05)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.4,
+                            pointRadius: 0
+                        },
+                        {
+                            label: 'Punto AQL',
+                            data: [aqlPt],
+                            borderColor: '#10b981',
+                            backgroundColor: '#10b981',
+                            pointRadius: 6,
+                            pointHoverRadius: 8,
+                            showLine: false
+                        },
+                        {
+                            label: 'Punto LTPD (Consumidor)',
+                            data: [ltpdPt],
+                            borderColor: '#ef4444',
+                            backgroundColor: '#ef4444',
+                            pointRadius: 6,
+                            pointHoverRadius: 8,
+                            showLine: false
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            type: 'linear',
+                            title: {
+                                display: true,
+                                text: etiquetaX,
+                                color: '#94a3b8'
+                            },
+                            ticks: {
+                                color: '#94a3b8',
+                                callback: function(value) {
+                                    return esBinomial ? value.toFixed(1) + '%' : value.toFixed(1) + ' def';
+                                }
+                            },
+                            grid: {
+                                color: '#1e2942'
+                            }
+                        },
+                        y: {
+                            min: 0,
+                            max: 100,
+                            title: {
+                                display: true,
+                                text: 'Probabilidad de Aceptación (Pa %)',
+                                color: '#94a3b8'
+                            },
+                            ticks: {
+                                color: '#94a3b8',
+                                callback: function(value) {
+                                    return value + '%';
+                                }
+                            },
+                            grid: {
+                                color: '#1e2942'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const pt = context.raw;
+                                    if (context.datasetIndex === 1) {
+                                        const riesgoAlpha = (100 - pt.y).toFixed(2);
+                                        return `AQL: ${pt.x.toFixed(2)}% | Pa: ${pt.y.toFixed(1)}% (Riesgo Proveedor \u03b1 = Error Tipo 1: ${riesgoAlpha}%)`;
+                                    }
+                                    if (context.datasetIndex === 2) {
+                                        return `LTPD: ${pt.x.toFixed(2)}% | Pa: ${pt.y.toFixed(1)}% (Riesgo Cliente - LTPD \u03b2 = Error Tipo 2: 10%)`;
+                                    }
+                                    return `Calidad: ${pt.x.toFixed(2)}% | Pa: ${pt.y.toFixed(1)}%`;
+                                }
+                            }
+                        }
+                    }
+                }
+            };
+
+            if (chartInstance) {
+                chartInstance.destroy();
+            }
+            chartInstance = new Chart(ctx, chartConfig);
+        }
+
+        // Eventos
+        document.getElementById('lot-size').addEventListener('input', (e) => {
+            state.lotSize = parseInt(e.target.value) || 0;
+            calcular();
+        });
+
+        aqlSelect.addEventListener('change', (e) => {
+            state.aql = e.target.value;
+            calcular();
+        });
+
+        setupChips('inspection-level', (val) => { state.inspectionLevel = val; calcular(); });
+        setupChips('severity', (val) => { state.severity = val; calcular(); });
+        setupChips('sampling-type', (val) => { state.samplingType = val; calcular(); });
+        setupChips('calc-mode', (val) => { state.calcMode = val; calcular(); });
+
+        // Función de cálculo principal
+        function calcular() {
+            if (state.lotSize < 2) {
+                document.getElementById('warning-box').className = 'alert-box visible';
+                document.getElementById('warning-box').textContent = "El tamaño de lote debe ser al menos 2.";
+                return;
+            }
+            document.getElementById('warning-box').className = 'alert-box';
+
+            try {
+                // 1. Obtener Letra Código
+                const letra = IramEngine.obtenerLetraCodigo(state.lotSize, state.inspectionLevel);
+                document.getElementById('original-letter').textContent = letra || "?";
+
+                if (!letra) {
+                    document.getElementById('warning-box').className = 'alert-box visible';
+                    document.getElementById('warning-box').textContent = "No se pudo determinar la letra código.";
+                    return;
+                }
+
+                // Ocultar todos los paneles de muestreo
+                document.getElementById('simple-output').style.display = 'none';
+                document.getElementById('double-output').style.display = 'none';
+                document.getElementById('multiple-output').style.display = 'none';
+
+                let letraAplicada = letra;
+                let nCalculo = 0;
+                let acCalculo = 0;
+                let reCalculo = 0;
+                let isSimplificada = state.severity === 'Simplificada';
+                let huecoAdvertencia = "";
+
+                // 2. Resolver según tipo de muestreo
+                if (state.samplingType === 'Simple') {
+                    document.getElementById('simple-output').style.display = 'block';
+                    const plan = IramEngine.resolverSimple(letra, state.aql, state.severity, state.lotSize);
+                    
+                    if (plan) {
+                        letraAplicada = plan.letraAplicada;
+                        nCalculo = plan.n;
+                        acCalculo = plan.Ac;
+                        reCalculo = plan.Re;
+                        huecoAdvertencia = plan.advertenciaHueco;
+
+                        document.getElementById('applied-letter').textContent = plan.letraAplicada;
+                        document.getElementById('applied-letter-source').textContent = plan.tablaOrigen;
+                        
+                        document.getElementById('sample-size').textContent = plan.n;
+                        document.getElementById('sample-size-source').textContent = plan.tablaOrigen;
+                        
+                        document.getElementById('ac-val').textContent = `Ac: ${plan.Ac}`;
+                        document.getElementById('re-val').textContent = `Re: ${plan.Re}`;
+                        document.getElementById('criterio-source').textContent = plan.tablaOrigen;
+
+                        if (plan.letraOriginal !== plan.letraAplicada) {
+                            document.getElementById('warning-box').className = 'alert-box visible';
+                            document.getElementById('warning-box').textContent = `Se aplicó la Letra ${plan.letraAplicada} en lugar de la Letra ${plan.letraOriginal} por indicación de la flecha en la ${plan.tablaOrigen}.`;
+                        } else if (plan.inspeccion100) {
+                            document.getElementById('warning-box').className = 'alert-box visible';
+                            document.getElementById('warning-box').textContent = plan.nota;
+                        }
+                    }
+                } 
+                else if (state.samplingType === 'Doble') {
+                    const plan = IramEngine.resolverDoble(letra, state.aql, state.severity, state.lotSize);
+                    
+                    if (plan) {
+                        if (plan.esDoble) {
+                            document.getElementById('double-output').style.display = 'block';
+                            letraAplicada = plan.letraAplicada;
+                            nCalculo = plan.n1; // Graficamos con base en la primera etapa
+                            acCalculo = plan.Ac1;
+                            reCalculo = plan.Re1;
+
+                            document.getElementById('applied-letter').textContent = plan.letraAplicada;
+                            document.getElementById('applied-letter-source').textContent = plan.tablaOrigen;
+
+                            document.getElementById('d-n1').textContent = plan.n1;
+                            document.getElementById('d-ac1').textContent = `Ac: ${plan.Ac1}`;
+                            document.getElementById('d-re1').textContent = `Re: ${plan.Re1}`;
+
+                            document.getElementById('d-n2').textContent = `${plan.n2} (Acum: ${plan.nAcum})`;
+                            document.getElementById('d-ac2').textContent = `Ac: ${plan.Ac2}`;
+                            document.getElementById('d-re2').textContent = `Re: ${plan.Re2}`;
+
+                            if (plan.letraOriginal !== plan.letraAplicada) {
+                                document.getElementById('warning-box').className = 'alert-box visible';
+                                document.getElementById('warning-box').textContent = `Se aplicó la Letra ${plan.letraAplicada} en lugar de la Letra ${plan.letraOriginal} por indicación de la flecha en la ${plan.tablaOrigen}.`;
+                            }
+                        } else {
+                            // Se aplicó plan simple por norma
+                            document.getElementById('simple-output').style.display = 'block';
+                            letraAplicada = plan.letraAplicada;
+                            nCalculo = plan.n;
+                            acCalculo = plan.Ac;
+                            reCalculo = plan.Re;
+
+                            document.getElementById('applied-letter').textContent = plan.letraAplicada;
+                            document.getElementById('applied-letter-source').textContent = plan.tablaOrigen;
+                            
+                            document.getElementById('sample-size').textContent = plan.n;
+                            document.getElementById('sample-size-source').textContent = plan.tablaOrigen;
+                            
+                            document.getElementById('ac-val').textContent = `Ac: ${plan.Ac}`;
+                            document.getElementById('re-val').textContent = `Re: ${plan.Re}`;
+                            document.getElementById('criterio-source').textContent = plan.tablaOrigen;
+
+                            document.getElementById('warning-box').className = 'alert-box visible';
+                            document.getElementById('warning-box').textContent = plan.nota;
+                        }
+                    }
+                } 
+                else if (state.samplingType === 'Multiple') {
+                    const plan = IramEngine.resolverMultiple(letra, state.aql, state.severity, state.lotSize);
+                    
+                    if (plan) {
+                        if (plan.esMultiple) {
+                            document.getElementById('multiple-output').style.display = 'block';
+                            letraAplicada = plan.letraAplicada;
+                            nCalculo = plan.etapas[0].n; // Primera etapa para gráfico
+                            acCalculo = plan.etapas[0].Ac === '#' ? 0 : plan.etapas[0].Ac;
+                            reCalculo = plan.etapas[0].Re;
+
+                            document.getElementById('applied-letter').textContent = plan.letraAplicada;
+                            document.getElementById('applied-letter-source').textContent = plan.tablaOrigen;
+
+                            const tbody = document.getElementById('multiple-rows');
+                            tbody.innerHTML = '';
+                            plan.etapas.forEach((etapa, idx) => {
+                                const tr = document.createElement('tr');
+                                tr.innerHTML = `
+                                    <td>${idx + 1}ª</td>
+                                    <td>${etapa.n === null ? "#" : etapa.n}</td>
+                                    <td>${etapa.nAcum}</td>
+                                    <td>${etapa.Ac === null ? "#" : etapa.Ac}</td>
+                                    <td>${etapa.Re}</td>
+                                `;
+                                tbody.appendChild(tr);
+                            });
+
+                            if (plan.letraOriginal !== plan.letraAplicada) {
+                                document.getElementById('warning-box').className = 'alert-box visible';
+                                document.getElementById('warning-box').textContent = `Se aplicó la Letra ${plan.letraAplicada} en lugar de la Letra ${plan.letraOriginal} por indicación de la flecha en la ${plan.tablaOrigen}.`;
+                            }
+                        } else {
+                            document.getElementById('simple-output').style.display = 'block';
+                            letraAplicada = plan.letraAplicada;
+                            nCalculo = plan.n;
+                            acCalculo = plan.Ac;
+                            reCalculo = plan.Re;
+
+                            document.getElementById('applied-letter').textContent = plan.letraAplicada;
+                            document.getElementById('applied-letter-source').textContent = plan.tablaOrigen;
+                            
+                            document.getElementById('sample-size').textContent = plan.n;
+                            document.getElementById('sample-size-source').textContent = plan.tablaOrigen;
+                            
+                            document.getElementById('ac-val').textContent = `Ac: ${plan.Ac}`;
+                            document.getElementById('re-val').textContent = `Re: ${plan.Re}`;
+                            document.getElementById('criterio-source').textContent = plan.tablaOrigen;
+
+                            document.getElementById('warning-box').className = 'alert-box visible';
+                            document.getElementById('warning-box').textContent = plan.nota;
+                        }
+                    }
+                }
+
+                // 3. Gestión de Huecos y "Gemelos Normales Equivalentes" en Muestreo Simplificado (Req 6)
+                let nCo = nCalculo;
+                let acCo = acCalculo;
+                let esHuecoOperativo = isSimplificada && (reCalculo - acCalculo > 1);
+
+                if (esHuecoOperativo) {
+                    const acOperativo = reCalculo - 1;
+                    const gemelo = IramEngine.buscarGemeloNormal(letra, acOperativo);
+                    
+                    if (gemelo) {
+                        nCo = gemelo.n;
+                        acCo = gemelo.Ac;
+                        huecoAdvertencia += ` (Curva CO trazada con el Plan Normal Equivalente: n = ${nCo}, Ac = ${acCo} de la Tabla 2-A).`;
+                    } else {
+                        acCo = acOperativo; // Fallback
+                    }
+                }
+
+                // Disparar warning en la UI si hay hueco
+                if (huecoAdvertencia !== "") {
+                    document.getElementById('warning-box').className = 'alert-box visible';
+                    document.getElementById('warning-box').textContent = huecoAdvertencia;
+                }
+
+                // 4. Cálculos Estadísticos Dinámicos en tiempo real (Req 1, 3 y 6)
+                const aqlNum = parseFloat(state.aql.replace(',', '.'));
+                
+                // Calcular Riesgo del Productor Alpha en p = AQL
+                const riesgoAlpha = IramEngine.calcularRiesgoProductor(nCo, acCo, aqlNum, state.calcMode);
+                document.getElementById('producer-risk-val').textContent = `${riesgoAlpha.toFixed(2)}%`;
+                
+                // Calcular LTPD (Calidad Límite para riesgo consumidor Beta = 10%)
+                const ltpd = IramEngine.calcularLTPD(nCo, acCo, state.calcMode);
+                document.getElementById('consumer-risk-val').textContent = `${ltpd.toFixed(2)}%`;
+                document.getElementById('consumer-risk-title').textContent = state.calcMode === 'binomial' ?
+                    "Riesgo Cliente - LTPD (\u03b2 = Error Tipo 2 = 10%)" :
+                    "Riesgo Cliente - Tasa Límite (\u03b2 = Error Tipo 2 = 10%)";
+
+                // Calcular AOQL dinámico
+                const aoql = IramEngine.calcularAOQL(nCo, acCo, state.calcMode);
+                document.getElementById('aoql-val').textContent = `${aoql.toFixed(3)}%`;
+
+                // Configurar fuentes de trazabilidad
+                document.getElementById('producer-risk-source').textContent = esHuecoOperativo ? 
+                    "Calculado con Plan Normal Equivalente" : "Calculado en p = AQL";
+                document.getElementById('consumer-risk-source').textContent = esHuecoOperativo ? 
+                    "Calculado con Plan Normal Equivalente" : "Calculado en Pa = 10%";
+
+                // 5. Trazar la Curva CO Dinámica (Req 2)
+                const datosCurva = [];
+                // Escala de x de 0 a un límite relevante
+                const maxLimiteX = Math.min(100.0, Math.max(aqlNum * 3.5, ltpd * 1.5, 4.0));
+                const pasos = 100;
+
+                for (let i = 0; i <= pasos; i++) {
+                    const xVal = (i / pasos) * maxLimiteX; // porcentaje o tasa
+                    const p = xVal / 100.0;
+                    const Pa = IramEngine.calcularPa(nCo, acCo, p, state.calcMode) * 100.0;
+                    datosCurva.push({ x: xVal, y: Pa });
+                }
+
+                // Puntos AQL y LTPD a graficar
+                const paAQL = IramEngine.calcularPa(nCo, acCo, aqlNum / 100.0, state.calcMode) * 100.0;
+                const aqlPt = { x: aqlNum, y: paAQL };
+                const ltpdPt = { x: ltpd, y: 10.0 };
+
+                inicializarGrafico(datosCurva, aqlPt, ltpdPt, state.calcMode);
+
+            } catch (err) {
+                console.error(err);
+                document.getElementById('warning-box').className = 'alert-box visible';
+                document.getElementById('warning-box').textContent = "Error durante el cálculo: " + err.message;
+            }
+        }
+
+        // Ejecución inicial
+        setTimeout(calcular, 150);
+    </script>
+</body>
+</html>
