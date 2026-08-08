@@ -467,7 +467,7 @@
                         <div class="result-box" style="padding: 10px;">
                             <div class="label" style="font-size: 0.7rem;">Límite AOQL</div>
                             <div class="value" id="aoql-val" style="font-size: 1.3rem;">-</div>
-                            <div class="source" style="font-size: 0.6rem;">Calidad máx. salida</div>
+                            <div class="source" id="aoql-source" style="font-size: 0.6rem;">Calidad máx. salida</div>
                         </div>
                     </div>
                 </div>
@@ -860,10 +860,23 @@
                 document.getElementById('aoql-val').textContent = `${aoql.toFixed(3)}%`;
 
                 // Configurar fuentes de trazabilidad
+                let tablaProducer = "Tabla 5-A Normal";
+                if (state.severity === 'Estricta') tablaProducer = "Tabla 5-B Estricta";
+                else if (state.severity === 'Simplificada') tablaProducer = "Tabla 5-C Simplificada";
                 document.getElementById('producer-risk-source').textContent = esHuecoOperativo ? 
-                    "Calculado con Plan Normal Equivalente" : "Calculado en p = AQL";
+                    `${tablaProducer} (Plan Normal Equiv.)` : `${tablaProducer} (p = AQL)`;
+
+                const letraTabla = state.calcMode === 'binomial' ? "6" : "7";
+                const letraSev = state.severity === 'Normal' ? "A Normal" : (state.severity === 'Estricta' ? "B Estricta" : "C Simplificada");
+                const tablaConsumer = `Tabla ${letraTabla}-${letraSev}`;
                 document.getElementById('consumer-risk-source').textContent = esHuecoOperativo ? 
-                    "Calculado con Plan Normal Equivalente" : "Calculado en Pa = 10%";
+                    `${tablaConsumer} (Plan Normal Equiv.)` : `${tablaConsumer} (Pa = 10%)`;
+
+                let tablaAoql = "Calculado dinámicamente";
+                if (state.severity === 'Normal') tablaAoql = "Tabla 8-A Normal";
+                else if (state.severity === 'Estricta') tablaAoql = "Tabla 8-B Estricta";
+                document.getElementById('aoql-source').textContent = esHuecoOperativo ? 
+                    `${tablaAoql} (Plan Normal Equiv.)` : tablaAoql;
 
                 // 5. Trazar la Curva CO Dinámica (Req 2)
                 const datosCurva = [];
